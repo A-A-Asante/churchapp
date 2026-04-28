@@ -1,0 +1,241 @@
+{% include 'header.html' %}
+
+<h3 class="mb-3">Bible Studies</h3>
+
+<!-- ADD BUTTON -->
+<button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#addModal">
+    Add Bible Studies
+</button>
+
+<!-- Bible Studies TABLE -->
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Topic</th>
+            <th>Scripture Reference</th>
+            <th>Teacher</th>
+            <th>Date</th>
+            <th>Start Time</th>
+            <th>End Time</th>
+            <th>Location</th>
+            <th>Summary</th>
+            <th>Audience</th>
+            <th>Material</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for bs in bible_studies %}
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ bs.topic }}</td>
+            <td>{{ bs.scripture_reference }}</td>
+            <td>{{ bs.teacher }}</td>
+            <td>{{ bs.study_date }}</td>
+            <td>{{ bs.start_time }}</td>
+            <td>{{ bs.end_time }}</td>
+            <td>{{ bs.location }}</td>
+            <td>{{ bs.summary }}</td>
+            <td>{{ bs.audience }}</td>
+            <td>
+                {% if bs.materials %}
+                    <a href="{{ url_for('static', filename='uploads/materials/' ~ bs.materials) }}" target="_blank">
+                        {{ bs.materials }}
+                    </a>
+                {% else %}
+                    —
+                {% endif %}
+            </td>
+            <td>
+                <!-- EDIT -->
+                <button class="btn btn-warning btn-sm"
+                        data-bs-toggle="modal"
+                        data-bs-target="#editModal{{ bs.study_id }}">
+                    Edit
+                </button>
+
+                <!-- DELETE -->
+                <a href="{{ url_for('bible_studies.delete_bible_studies', study_id=bs.study_id) }}"
+                   class="btn btn-danger btn-sm"
+                   onclick="return confirm('Delete this Bible Study?')">
+                    Delete
+                </a>
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<!-- ========================= -->
+<!-- EDIT MODALS -->
+<!-- ========================= -->
+{% for bs in bible_studies %}
+<div class="modal fade" id="editModal{{ bs.study_id }}" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <form method="POST"
+              action="{{ url_for('bible_studies.update_bible_studies') }}"
+              enctype="multipart/form-data"
+              class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Bible Studies</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <input type="hidden" name="study_id" value="{{ bs.study_id }}">
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label>Topic</label>
+                        <input class="form-control" name="topic" value="{{ bs.topic }}" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Scripture Reference</label>
+                        <input class="form-control" name="scripture_reference" value="{{ bs.scripture_reference }}" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Teacher</label>
+                        <input class="form-control" name="teacher" value="{{ bs.teacher }}" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Study Date</label>
+                        <input class="form-control" type="date" name="study_date" value="{{ bs.study_date }}" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Start Time</label>
+                        <input class="form-control" type="time" name="start_time" value="{{ bs.start_time }}" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>End Time</label>
+                        <input class="form-control" type="time" name="end_time" value="{{ bs.end_time }}" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Location</label>
+                        <input class="form-control" name="location" value="{{ bs.location }}" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Summary</label>
+                        <input class="form-control" name="summary" value="{{ bs.summary }}" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Audience</label>
+                        <input class="form-control" name="audience" value="{{ bs.audience }}" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Materials</label>
+
+                        {% if bs.materials %}
+                            <p class="mb-2">
+                                📎 Current file:
+                                <a href="{{ url_for('static', filename='uploads/materials/' ~ bs.materials) }}" target="_blank">
+                                    {{ bs.materials }}
+                                </a>
+                            </p>
+                        {% endif %}
+
+                        <input class="form-control" type="file" name="materials">
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-primary">Update</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endfor %}
+
+<!-- ========================= -->
+<!-- ADD MODAL -->
+<!-- ========================= -->
+<div class="modal fade" id="addModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <form method="POST"
+              action="{{ url_for('bible_studies.add_bible_studies') }}"
+              enctype="multipart/form-data"
+              class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Create Bible Studies</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label>Topic</label>
+                        <input class="form-control" name="topic" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Scripture Reference</label>
+                        <input class="form-control" name="scripture_reference" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Teacher</label>
+                        <input class="form-control" name="teacher" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Study Date</label>
+                        <input class="form-control" type="date" name="study_date" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Start Time</label>
+                        <input class="form-control" type="time" name="start_time" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>End Time</label>
+                        <input class="form-control" type="time" name="end_time" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Location</label>
+                        <input class="form-control" name="location" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Summary</label>
+                        <input class="form-control" name="summary" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Audience</label>
+                        <input class="form-control" name="audience" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Materials</label>
+                        <input class="form-control"
+                               type="file"
+                               name="materials"
+                               accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg',.png',.gif"
+                               required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-primary w-100">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% include 'footer.html' %}

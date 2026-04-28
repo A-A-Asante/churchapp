@@ -1,0 +1,47 @@
+{% include 'portal.html' %}
+
+<div class="container mt-4">
+    <h3 class="mb-4" style="color:#163172;">📅 Upcoming Church Events</h3>
+
+    {% if events %}
+    <div class="table-responsive">
+        <table class="table table-striped table-bordered">
+            <thead style="background-color: #163172; color:#fff;">
+                <tr>
+                    <th>#</th>
+                    <th>Event Name</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Location</th>
+                    <th>Organizer</th>
+                    <th>Contact Info</th>
+                    <th>Type</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ev in events %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ ev.event_name | e }}</td>
+                    <td>{{ ev.date_formatted }}</td>
+                    <td>
+                        {{ ev.start_time_formatted }}
+                        {% if ev.end_time_formatted %}
+                            - {{ ev.end_time_formatted }}
+                        {% endif %}
+                    </td>
+                    <td>{{ ev.location | e }}</td>
+                    <td>{{ ev.organizer | e }}</td>
+                    <td>{{ ev.contact_info | e }}</td>
+                    <td>{{ ev.event_type | e }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="alert alert-info">No upcoming events found.</div>
+    {% endif %}
+</div>
+
+{% include 'footer.html' %}

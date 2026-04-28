@@ -1,0 +1,535 @@
+{% include 'header.html' %}
+
+<h3 class="mb-3">Church Members</h3>
+
+<!-- ADD BUTTON -->
+<button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#addModal">
+    Add Member
+</button>
+
+<!-- MEMBERS TABLE -->
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th> Name</th>
+            <th>Gender</th>
+            <th>Blood Group</th>
+            <th>Marital Status</th>
+            <th>DOB</th>
+            <th>Contact</th>
+            <th>Residence</th>
+            <th>Guardian</th>
+            <th>Guardian Contact</th>
+            <th>Relationship with Guardian</th>
+            <th>GPS Address</th>
+            <th>Level</th>
+            <th>Common Name</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for m in members %}
+        <tr>
+            <td>{{ m.memberId }}</td>
+            <td>{{ m.fname + " "+m.surname }}</td>
+            <td>{{ m.gender }}</td>
+            <td>{{ m.bloodType }}</td>
+            <td>{{ m.marital_status }}</td>
+            <td>{{ m.birthDate }}</td>
+            <td>{{ m.contactOne +'\n'+m.contactTwo }}</td>
+            <td>{{ m.townOfResidence }}</td>
+            <td>{{ m.contactPerson }}</td>
+            <td>{{ m.personContact }}</td>
+            <td>{{ m.relationToPerson }}</td>
+            <td>{{ m.level }}</td>
+            <td>{{ m.gps }}</td>
+            <td>{{ m.commonName }}</td>
+            <td>
+                <!-- EDIT BUTTON -->
+                <button class="btn btn-warning btn-sm"
+                        data-bs-toggle="modal"
+                        data-bs-target="#editModal{{ m.memberId }}">
+                    Edit
+                </button>
+
+                <!-- DELETE BUTTON -->
+                <a href="/delete/{{ m.memberId }}"
+                   class="btn btn-danger btn-sm"
+                   onclick="return confirm('Delete this member?')">
+                   Delete
+                </a>
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<!-- ========================= -->
+<!-- EDIT MODALS -->
+<!-- ========================= -->
+{% for m in members %}
+<div class="modal fade"
+     id="editModal{{ m.memberId }}"
+     tabindex="-1"
+     aria-labelledby="editModalLabel{{ m.memberId }}"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-lg" role="document">
+        <form method="POST" action="/update" class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editModalLabel{{ m.memberId }}">
+                    Edit Member
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body" style="width:100%">
+                <input type="hidden" name="memberId" value="{{ m.memberId }}">
+
+                <table style="border-collapse:separate; border-spacing:15px 15px; width:100%;">
+                    <tr>
+                        <td>
+                            <div class="form-group">
+                                <label><span style="color:red">*</span> Member ID</label>
+                                <input class="form-control" type="text" name="memberId_display" value="{{ m.memberId }}" readonly />
+                            </div>
+                        </td>
+                        <td>
+                            <div class="form-group">
+                                <label><span style="color:red">*</span> Surname</label>
+                                <input class="form-control" type="text" name="surname" value="{{ m.surname }}" required />
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <div class="form-group">
+                                <label><span style="color:red">*</span> First Name</label>
+                                <input class="form-control" type="text" name="fname" value="{{ m.fname }}" required />
+                            </div>
+                        </td>
+                        <td>
+                            <div class="form-group">
+                                <label><span style="color:red">*</span> Gender</label>
+                                <select name="gender" class="form-control" required>
+                                    <option value="">Select</option>
+                                    <option value="Male" {% if m.gender == 'Male' %}selected{% endif %}>Male</option>
+                                    <option value="Female" {% if m.gender == 'Female' %}selected{% endif %}>Female</option>
+                                </select>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <div class="form-group">
+                                <label><span style="color:red">*</span> Blood Group</label>
+                                <select name="bloodType" class="form-control" required>
+                                    <option value="">Select</option>
+                                    {% for bg in ['A+', 'A-', 'B+', 'B-', 'O+', 'O-'] %}
+                                    <option value="{{ bg }}" {% if m.bloodType == bg %}selected{% endif %}>{{ bg }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="form-group">
+                                <label><span style="color:red">*</span> Marital Status</label>
+                                <select name="marital_status" class="form-control" required>
+                                    <option value="">Select</option>
+                                    {% for status in ['Single', 'In Relationship', 'Married'] %}
+                                    <option value="{{ status }}" {% if m.marital_status == status %}selected{% endif %}>{{ status }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <div class="form-group">
+                                <label><span style="color:red">*</span> Birth Date</label>
+                                <input class="form-control" type="date" name="birthDate" value="{{ m.birthDate }}" required />
+                            </div>
+                        </td>
+                        <td>
+                            <div class="form-group">
+                                <label><span style="color:red">*</span> Contact 1</label>
+                                <input class="form-control" type="text" name="contactOne" value="{{ m.contactOne }}" required />
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <div class="form-group">
+                                <label>Contact 2</label>
+                                <input class="form-control" type="text" name="contactTwo" value="{{ m.contactTwo }}" />
+                            </div>
+                        </td>
+                        <td>
+                            <div class="form-group">
+                                <label><span style="color:red">*</span> Town of Residence</label>
+                                <input class="form-control" type="text" name="townOfResidence" value="{{ m.townOfResidence }}" required />
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <div class="form-group">
+                                <label><span style="color:red">*</span> Join Date</label>
+                                <input class="form-control" type="date" name="joinDate" value="{{ m.joinDate }}" required />
+                            </div>
+                        </td>
+                        <td>
+                            <div class="form-group">
+                                <label><span style="color:red">*</span> Level</label>
+                                <select name="level" class="form-select" required>
+                                    <option value="" disabled>Select Current Level</option>
+                                    {% for lvl in ['L100','L200','L300','L400','Completed','Other'] %}
+                                    <option value="{{ lvl }}" {% if m.level == lvl %}selected{% endif %}>{{ lvl }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <div class="form-group">
+                                <label><span style="color:red">*</span> Contact Person</label>
+                                <input class="form-control" type="text" name="contactPerson" value="{{ m.contactPerson }}" required />
+                            </div>
+                        </td>
+                        <td>
+                            <div class="form-group">
+                                <label><span style="color:red">*</span> Person's Contact</label>
+                                <input class="form-control" type="text" name="personContact" value="{{ m.personContact }}" required />
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <div class="form-group">
+                                <label><span style="color:red">*</span> Relationship</label>
+                                <select name="relationToPerson" class="form-control" required>
+                                    <option value="">Select Relation</option>
+                                    {% for rel in ['Spouse','Father','Mother','Uncle','Aunty','Guardian'] %}
+                                    <option value="{{ rel }}" {% if m.relationToPerson == rel %}selected{% endif %}>{{ rel }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </td>
+                        <td></td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-primary">Update</button>
+                <button type="button"
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal">
+                    Close
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endfor %}
+
+<!-- ========================= -->
+<!-- ADD MODAL -->
+<!-- ========================= -->
+<div class="modal fade" id="addModal" tabindex="-1" aria-labelledby="addModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <form method="POST" enctype="multipart/form-data" action="/add" class="modal-content">
+
+            <!-- Personal Info -->
+            <div class="section-card mb-4 p-3 border rounded">
+                <div class="section-title mb-3"><i class="fas fa-id-card me-2"></i>Personal Information</div>
+                <div class="row g-3">
+                    <div class="col-md-6 form-floating">
+                        <input type="text" class="form-control" id="surname" name="surname" placeholder="Surname" required>
+                        <label for="surname" class="required-field">Surname</label>
+                    </div>
+                    <div class="col-md-6 form-floating">
+                        <input type="text" class="form-control" id="fname" name="fname" placeholder="First Name" required>
+                        <label for="fname" class="required-field">First Name</label>
+                    </div>
+                    <div class="col-md-6 form-floating">
+                        <input type="text" class="form-control" id="commonName" name="commonName" placeholder="Common Name" required>
+                        <label for="commonName" class="required-field">Common Name</label>
+                    </div>
+                    <div class="col-md-6 form-floating">
+                        <select class="form-select" id="gender" name="gender" required>
+                            <option value="" disabled selected>Select Gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                        </select>
+                        <label for="gender" class="required-field">Gender</label>
+                    </div>
+                    <div class="col-md-6 form-floating">
+                        <select class="form-select" id="bloodType" name="bloodType" required>
+                            <option value="" disabled selected>Select Blood Type</option>
+                            <option value="A+">A+</option><option value="A-">A-</option>
+                            <option value="B+">B+</option><option value="B-">B-</option>
+                            <option value="O+">O+</option><option value="O-">O-</option>
+                            <option value="AB+">AB+</option><option value="AB-">AB-</option>
+                        </select>
+                        <label for="bloodType" class="required-field">Blood Group</label>
+                    </div>
+                    <div class="col-md-6 form-floating">
+                        <select class="form-select" id="marital_status" name="marital_status" required>
+                            <option value="" disabled selected>Select Status</option>
+                            <option value="Single">Single</option>
+                            <option value="In Relationship">In Relationship</option>
+                            <option value="Married">Married</option>
+                            <option value="Divorced">Divorced</option>
+                            <option value="Other">Other</option>
+                        </select>
+                        <label for="marital_status" class="required-field">Marital Status</label>
+                    </div>
+                    <div class="col-md-6 form-floating">
+                        <input type="date" class="form-control" id="birthDate" name="birthDate" placeholder="Date of Birth" required>
+                        <label for="birthDate" class="required-field">Date of Birth</label>
+                    </div>
+                    <div class="col-md-6 form-floating">
+                        <input type="date" class="form-control" id="joinDate" name="joinDate" placeholder="Join Date" required>
+                        <label for="joinDate" class="required-field">Join Date</label>
+                    </div>
+                    <div class="col-md-6 form-floating">
+                        <select class="form-select" id="level" name="level" required>
+                            <option value="" disabled selected>Select Level</option>
+                            <option value="L100">L100</option>
+                            <option value="L200">L200</option>
+                            <option value="L300">L300</option>
+                            <option value="L400">L400</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Other">Other</option>
+                        </select>
+                        <label for="level" class="required-field">Level</label>
+                    </div>
+                </div>
+            </div>
+    
+            <!-- Contact Info -->
+            <div class="section-card mb-4 p-3 border rounded">
+                <div class="section-title mb-3"><i class="fas fa-phone me-2"></i>Contact Information</div>
+                <div class="row g-3">
+                    <div class="col-md-6 form-floating">
+                        <input type="tel" class="form-control" id="contactOne" name="contactOne" placeholder="Primary Contact" required>
+                        <label for="contactOne" class="required-field">Primary Contact</label>
+                    </div>
+                    <div class="col-md-6 form-floating">
+                        <input type="tel" class="form-control" id="contactTwo" name="contactTwo" placeholder="Secondary Contact">
+                        <label for="contactTwo">Secondary Contact</label>
+                    </div>
+                    <div class="col-md-6 form-floating">
+                        <input type="text" class="form-control" id="townOfResidence" name="townOfResidence" placeholder="Town of Residence" required>
+                        <label for="townOfResidence" class="required-field">Town of Residence</label>
+                    </div>
+                    <div class="col-md-6 form-floating">
+                        <input type="text" class="form-control" id="gps" name="gps" placeholder="GPS" required>
+                        <label for="gps" class="required-field">GPS</label>
+                    </div>
+                </div>
+            </div>
+    
+            <!-- Emergency Contact -->
+            <div class="section-card mb-4 p-3 border rounded">
+                <div class="section-title mb-3"><i class="fas fa-user-shield me-2"></i>Emergency Contact</div>
+                <div class="row g-3">
+                    <div class="col-md-6 form-floating">
+                        <input type="text" class="form-control" id="contactPerson" name="contactPerson" placeholder="Emergency Contact Name" required>
+                        <label for="contactPerson" class="required-field">Emergency Contact Name</label>
+                    </div>
+                    <div class="col-md-6 form-floating">
+                        <input type="tel" class="form-control" id="personContact" name="personContact" placeholder="Emergency Contact Number" required>
+                        <label for="personContact" class="required-field">Emergency Contact Number</label>
+                    </div>
+                    <div class="col-md-6 form-floating">
+                        <select class="form-select" id="relationToPerson" name="relationToPerson" required>
+                            <option value="" disabled selected>Select Relationship</option>
+                            <option value="Spouse">Spouse</option>
+                            <option value="Father">Father</option>
+                            <option value="Mother">Mother</option>
+                            <option value="Uncle">Uncle</option>
+                            <option value="Aunt">Aunt</option>
+                            <option value="Guardian">Guardian</option>
+                        </select>
+                        <label for="relationToPerson" class="required-field">Relationship</label>
+                    </div>
+                </div>
+            </div>
+    
+            <!-- Groups -->
+            <div class="section-card mb-4 p-3 border rounded">
+                <div class="section-title mb-3"><i class="fas fa-users me-2"></i>Groups</div>
+                <div class="row">
+                    {% for group in main_groups %}
+                    <div class="col-md-3">
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" name="groupName[]" value="{{ group.id }}">
+                            <label class="form-check-label">{{ group.groupName }}</label>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+    
+            <!-- Account & Photo -->
+            <div class="section-card mb-4 p-3 border rounded">
+                <div class="section-title mb-3"><i class="fas fa-lock me-2"></i>Account</div>
+                <div class="row g-3">
+                    
+                    <!-- Password Field -->
+                    <div class="col-md-6 position-relative">
+                        <label class="form-label required-field" for="password">Set Portal Password</label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                        <i class="fas fa-eye toggle-password" style="position:absolute; right:15px; top:38px; cursor:pointer;"></i>
+                        <div id="passwordStrength" style="margin-top:5px; font-size:.85rem;"></div>
+                    </div>
+    
+                    <!-- Confirm Password Field -->
+                    <div class="col-md-6 position-relative">
+                        <label class="form-label required-field" for="cpassword">Confirm Portal Password</label>
+                        <input type="password" class="form-control" id="cpassword" name="cpassword" required>
+                        <i class="fas fa-eye toggle-password" style="position:absolute; right:15px; top:38px; cursor:pointer;"></i>
+                        <div id="confirmMessage" style="margin-top:5px; font-size:.85rem;"></div>
+                    </div>
+                    </div>
+                    </div>
+    
+    <!-- Account & Photo -->
+            <div class="section-card mb-4 p-3 border rounded">
+                <div class="section-title mb-3"><i class="fas fa-camera me-2"></i>Photo</div>
+                <div class="row g-3">
+                    <div class="col-md-9 mx-auto form-floating">
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-camera"></i></span>
+                            <input type="file" class="form-control" name="picture" accept="image/*" required>
+                        </div>
+                        <div class="image-preview mt-2" id="imagePreview">Image preview will appear here</div>
+                    </div>
+    
+                </div>
+            </div>
+    
+            <!-- Buttons -->
+            <div class="d-flex justify-content-between flex-wrap gap-2">
+                <button type="reset" class="btn btn-reset text-white"><i class="fas fa-eraser me-2"></i>Clear Form</button>
+                <button type="submit" class="btn btn-submit text-white"><i class="fas fa-save me-2"></i>Submit Registration</button>
+            </div>
+    
+            <div class="d-flex justify-content-between flex-wrap gap-2 mt-3">
+                <a href="#" class="btn btn-primary text-white"><i class="fas fa-sign-in-alt me-2"></i>Already have an account</a>
+            </div>
+    
+        </form>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+    
+        const addModal = document.getElementById("addModal");
+        if (!addModal) return;
+    
+        const form = addModal.querySelector("form");
+    
+        /* ---------- IMAGE PREVIEW ---------- */
+        const fileInput = addModal.querySelector('input[name="picture"]');
+        const imagePreview = document.getElementById('imagePreview');
+    
+        if (fileInput) {
+            fileInput.addEventListener('change', function () {
+                const file = this.files[0];
+                if (!file) return;
+    
+                const reader = new FileReader();
+                reader.onload = e => {
+                    imagePreview.innerHTML = `<img src="${e.target.result}" class="img-fluid rounded" />`;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+    
+        /* ---------- PASSWORD STRENGTH ---------- */
+        const passwordInput = document.getElementById('password');
+        const cpasswordInput = document.getElementById('cpassword');
+        const passwordStrength = document.getElementById('passwordStrength');
+        const confirmMessage = document.getElementById('confirmMessage');
+    
+        function calculateStrength(value) {
+            let strength = 0;
+            if (value.length >= 8) strength++;
+            if (/[A-Z]/.test(value)) strength++;
+            if (/[a-z]/.test(value)) strength++;
+            if (/[0-9]/.test(value)) strength++;
+            if (/[\W_]/.test(value)) strength++;
+            return strength;
+        }
+    
+        passwordInput.addEventListener('input', () => {
+            const strength = calculateStrength(passwordInput.value);
+            let text = 'Weak', color = '#e44d26';
+    
+            if (strength >= 5) {
+                text = 'Strong';
+                color = '#28a745';
+            } else if (strength >= 3) {
+                text = 'Moderate';
+                color = '#f0ad4e';
+            }
+    
+            passwordStrength.textContent = `Password Strength: ${text}`;
+            passwordStrength.style.color = color;
+        });
+    
+        cpasswordInput.addEventListener('input', () => {
+            if (cpasswordInput.value !== passwordInput.value) {
+                confirmMessage.textContent = "Passwords do not match";
+                confirmMessage.style.color = '#e44d26';
+            } else {
+                confirmMessage.textContent = "Passwords match";
+                confirmMessage.style.color = '#28a745';
+            }
+        });
+    
+        /* ---------- TOGGLE PASSWORD VISIBILITY ---------- */
+        addModal.querySelectorAll('.toggle-password').forEach(icon => {
+            icon.addEventListener('click', function () {
+                const input = this.previousElementSibling;
+                input.type = input.type === 'password' ? 'text' : 'password';
+                this.classList.toggle('fa-eye');
+                this.classList.toggle('fa-eye-slash');
+            });
+        });
+    
+        /* ---------- FINAL FORM VALIDATION ---------- */
+        form.addEventListener('submit', e => {
+            const strength = calculateStrength(passwordInput.value);
+    
+            if (strength < 5) {
+                alert("Password is too weak.");
+                passwordInput.focus();
+                e.preventDefault();
+                return;
+            }
+    
+            if (passwordInput.value !== cpasswordInput.value) {
+                alert("Passwords do not match.");
+                cpasswordInput.focus();
+                e.preventDefault();
+            }
+        });
+    
+    });
+    </script>
+    
+{% include 'footer.html' %}

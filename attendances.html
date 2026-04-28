@@ -1,0 +1,142 @@
+{% include 'header.html' %}
+
+<h3 class="mb-3">Church Attendance</h3>
+
+<!-- ADD BUTTON -->
+<button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#addModal">
+    Add Attendance
+</button>
+
+<!-- ATTENDANCE TABLE -->
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Attendance Date</th>
+            <th>Males Present</th>
+            <th>Females Present</th>
+            <th>Total Present</th>
+            <th>Created At</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for att in attendances %}
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ att.attendance_date }}</td>
+            <td>{{ att.males_present }}</td>
+            <td>{{ att.females_present }}</td>
+            <td>{{ att.total_present }}</td>
+        
+            <td>{{ att.created_at }}</td>
+            <td>
+                <!-- EDIT -->
+                <button class="btn btn-warning btn-sm"
+                        data-bs-toggle="modal"
+                        data-bs-target="#editModal{{ att.id }}">
+                    Edit
+                </button>
+
+                <!-- DELETE -->
+                <a href="{{ url_for('attendances.delete_attendance', id=att.id) }}"
+                    class="btn btn-danger btn-sm"
+                    onclick="return confirm('Delete this attendance?')">
+                    Delete
+                </a>
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<!-- ========================= -->
+<!-- EDIT MODALS -->
+<!-- ========================= -->
+{% for att in attendances %}
+<div class="modal fade" id="editModal{{ att.id }}" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <form method="POST"
+              action="{{ url_for('attendances.update_attendance') }}"
+              class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Attendance</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"  style="background: red; color: white"></button>
+            </div>
+
+            <div class="modal-body">
+                <input type="hidden" name="id" value="{{ att.id }}">
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label>Attendance Date</label>
+                        <input class="form-control"type="date" name="attendance_date" value="{{ att.attendance_date }}" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Males Present</label>
+                        <input class="form-control" name="males_present" value="{{ att.males_present }}" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Females Present</label>
+                        <input class="form-control" name="females_present" value="{{ att.females_present }}" required>
+                    </div>
+
+
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-primary">Update</button>
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endfor %}
+
+<!-- ========================= -->
+<!-- ADD MODAL -->
+<!-- ========================= -->
+<div class="modal fade" id="addModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <form method="POST"
+              action="{{ url_for('attendances.add_attendance') }}"
+              class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Create Attendance</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label>Attendance Date</label>
+                        <input class="form-control"type="date" name="attendance_date" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Males Present</label>
+                        <input class="form-control" name="males_present" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Females Present</label>
+                        <input class="form-control" name="females_present" required>
+                    </div>
+
+                
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-primary w-100">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% include 'footer.html' %}

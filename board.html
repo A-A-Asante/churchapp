@@ -1,0 +1,126 @@
+{% include "header.html" %}
+
+<div class="container mt-4">
+    <button class="btn btn-primary mb-3 float-end"
+            data-bs-toggle="modal"
+            data-bs-target="#createModal">
+        Add Board Member
+    </button>
+    <div class="clearfix"></div>
+
+    <table class="table table-bordered table-striped">
+        <thead style="background:#163172; color:#fff;">
+            <tr>
+                <th>#</th>
+                <th>Position</th>
+                <th>Member ID</th>
+                <th>Name</th>
+                <th>Contact</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for row in results %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ row.positions }}</td>
+                <td>{{ row.memberid }}</td>
+                <td>{{ row.memberName }}</td>
+                <td>{{ row.contact }}</td>
+                <td>
+                    <button class="btn btn-warning btn-sm"
+                            data-bs-toggle="modal"
+                            data-bs-target="#editModal{{ row.id }}">
+                        Edit
+                    </button>
+
+                    <a href="{{ url_for('board.delete_board', id=row.id) }}"
+                       class="btn btn-danger btn-sm"
+                       onclick="return confirm('Delete this member?')">
+                        Delete
+                    </a>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- ================= ADD MODAL ================= -->
+<div class="modal fade" id="createModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <form method="POST"
+              action="{{ url_for('board.add_board') }}"
+              class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Add Board Member</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label>Select Member</label>
+                        <select name="memberid" class="form-control" required>
+                            <option value="">-- Select Member --</option>
+                            {% for mem in members %}
+                            <option value="{{ mem.memberId }}">
+                                {{ mem.memberId }} - {{ mem.fname }} {{ mem.surname }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Position</label>
+                        <input class="form-control" name="positions" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-primary w-100">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ================= EDIT MODALS ================= -->
+{% for row in results %}
+<div class="modal fade" id="editModal{{ row.id }}" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <form method="POST"
+              action="{{ url_for('board.update_board') }}"
+              class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Position</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <input type="hidden" name="id" value="{{ row.id }}">
+
+                <div class="row g-3">
+                    <div class="col-md-12">
+                        <label>Position</label>
+                        <input class="form-control"
+                               name="positions"
+                               value="{{ row.positions }}"
+                               required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-primary">Update</button>
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+
+        </form>
+    </div>
+</div>
+{% endfor %}
+
+{% include "footer.html" %}
