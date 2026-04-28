@@ -1,0 +1,114 @@
+{% include 'portal.html' %}
+
+<div class="container mt-4">
+  <h3 class="mb-4" style="color:#163172;">📖 Bible Studies</h3>
+
+  {% if studies %}
+    {% for st in studies %}
+      <div class="card mb-3 shadow-sm">
+        <div class="card-header" style="background-color:#163172; color:#fff;">
+          <strong>{{ st.topic | e }}</strong>
+          <span class="float-end">{{ st.study_date_formatted }}</span>
+        </div>
+
+        <div class="card-body">
+          <p><strong>Scripture:</strong> {{ st.scripture_reference | e }}</p>
+          <p><strong>Teacher:</strong> {{ st.teacher | e }}</p>
+          <p><strong>Time:</strong> {{ st.start_time_formatted }}{% if st.end_time_formatted %} - {{ st.end_time_formatted }}{% endif %}</p>
+          <p><strong>Location:</strong> {{ st.location | e }}</p>
+          <p><strong>Audience:</strong> {{ st.audience | e }}</p>
+
+          {% if st.summary %}
+            <p><strong>Summary:</strong><br>{{ st.summary | e | replace('\n','<br>') | safe }}</p>
+          {% endif %}
+
+          {% if st.file_name %}
+            {% if st.file_exists %}
+              <button type="button" class="btn btn-sm btn-info" data-bs-toggle="modal" data-bs-target="#modal{{ st.study_id }}">
+                View Materials
+              </button>
+
+              <!-- Modal -->
+              <div class="modal fade" id="modal{{ st.study_id }}" tabindex="-1" aria-labelledby="modalLabel{{ st.study_id }}" aria-hidden="true">
+                <div class="modal-dialog modal-xl modal-dialog-centered">
+                  <div class="modal-content">
+                    <div class="modal-header">
+                      <h5 class="modal-title" id="modalLabel{{ st.study_id }}">Materials - {{ st.topic | e }}</h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body text-center">
+
+                      {% if st.file_ext in ['jpg','jpeg','png','gif'] %}
+                        <div class="zoom-container" style="overflow:hidden;">
+                          <img src="{{ st.file_path }}" class="img-fluid rounded zoom-target" alt="Study Material">
+                        </div>
+
+                      {% elif st.file_ext == 'pdf' %}
+                        <div class="zoom-container" style="overflow:hidden;">
+                          <embed src="{{ st.file_path }}" type="application/pdf" width="100%" height="600px" class="zoom-target" />
+                        </div>
+
+                      {% elif st.file_ext in ['doc','docx'] %}
+                        <p>
+                          <i class="fa fa-file-word" style="font-size:50px; color:#1a73e8;"></i><br>
+                          Word Document cannot be previewed online.
+                        </p>
+
+                      {% elif st.file_ext in ['ppt','pptx'] %}
+                        <p>
+                          <i class="fa fa-file-powerpoint" style="font-size:50px; color:#d04623;"></i><br>
+                          PowerPoint cannot be previewed online.
+                        </p>
+
+                      {% else %}
+                        <p>File type not previewable.</p>
+                      {% endif %}
+
+                    </div>
+                    <div class="modal-footer">
+                      <a href="{{ st.file_path }}" download class="btn btn-primary">Download File</a>
+                      <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            {% else %}
+              <p class="text-danger">
+                File not found. <i class="fa fa-exclamation-circle"></i>
+              </p>
+            {% endif %}
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="alert alert-info">No Bible studies available at this time.</div>
+  {% endif %}
+</div>
+
+<!-- Bootstrap JS Bundle -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@panzoom/panzoom/dist/panzoom.min.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const modals = document.querySelectorAll('.modal');
+  modals.forEach(modal => {
+    modal.addEventListener('shown.bs.modal', function () {
+      const target = modal.querySelector('.zoom-target');
+      if (target && !target.panzoomInstance) {
+        const panzoomInstance = Panzoom(target, {
+          maxScale: 3,
+          minScale: 1,
+          contain: 'outside'
+        });
+        target.panzoomInstance = panzoomInstance;
+        target.parentElement.addEventListener('wheel', panzoomInstance.zoomWithWheel);
+      }
+    });
+  });
+});
+</script>
+
+{% include 'footer.html' %}

@@ -1,0 +1,311 @@
+{% include 'portal.html' %}
+
+<style>
+  .form-check-input {
+    width: 18px;
+    height: 18px;
+    margin-top: 0.3rem;
+}
+
+.form-check-label {
+    margin-left: 0.4rem;
+    font-weight: 500;
+}
+.form-check-inline {
+    display: flex;
+    align-items: center;
+    margin-right: 1rem;
+    margin-bottom: 0.5rem;
+}
+</style>
+
+<div class="container py-5">
+
+{% for m in members %}
+<div class="row justify-content-center">
+<div class="col-lg-10">
+
+<div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+<div class="row g-0">
+
+<!-- LEFT: PROFILE IMAGE -->
+<div class="col-md-4 bg-light text-center p-4 d-flex align-items-center">
+<div class="w-100">
+
+<img 
+  src="{{ url_for('static', filename='media/' ~ (m.image_file if m.image_file else 'default.png')) }}"  class="img-fluid rounded shadow-sm mb-3"
+  style="max-height:250px; object-fit:cover; width:250px;">
+
+<h4 class="fw-bold mt-3 mb-1">
+  {{ m.fname }} {{ m.surname }}
+</h4>
+
+<span class="badge bg-primary px-3 py-2">{{ m.level }}</span>
+<span class="badge bg-secondary px-3 py-2">{{ m.gender }}</span>
+
+</div>
+</div>
+
+<!-- RIGHT: DETAILS -->
+<div class="col-md-8 p-5">
+
+<h5 class="fw-bold mb-4 border-bottom pb-2">
+Member Information
+</h5>
+
+<div class="row g-4">
+
+<div class="col-md-6"><strong>Member ID</strong><div class="text-muted">{{ m.memberId }}</div></div>
+<div class="col-md-6"><strong>Date of Birth</strong><div class="text-muted">{{ m.birthDate }}</div></div>
+<div class="col-md-6"><strong>Blood Group</strong><div class="text-muted">{{ m.bloodType }}</div></div>
+<div class="col-md-6"><strong>Marital Status</strong><div class="text-muted">{{ m.marital_status }}</div></div>
+<div class="col-md-6"><strong>Primary Contact</strong><div class="text-muted">{{ m.contactOne }}</div></div>
+<div class="col-md-6"><strong>Secondary Contact</strong><div class="text-muted">{{ m.contactTwo }}</div></div>
+<div class="col-md-6"><strong>Town of Residence</strong><div class="text-muted">{{ m.townOfResidence }}</div></div>
+<div class="col-md-6"><strong>GPS Address</strong><div class="text-muted">{{ m.gps }}</div></div>
+<div class="col-md-6"><strong>Guardian</strong><div class="text-muted">{{ m.contactPerson }}</div></div>
+<div class="col-md-6"><strong>Relationship</strong><div class="text-muted">{{ m.relationToPerson }}</div></div>
+<div class="col-md-6"><strong>Common Name</strong><div class="text-muted">{{ m.commonName }}</div></div>
+
+</div>
+
+<button class="btn btn-warning mt-4"
+        data-bs-toggle="modal"
+        data-bs-target="#editModal{{ m.memberId }}">
+Edit Profile
+</button>
+
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ========================= -->
+<!-- FULL EDIT MODAL -->
+<!-- ========================= -->
+
+<div class="modal fade" id="editModal{{ m.memberId }}" tabindex="-1">
+<div class="modal-dialog modal-xl modal-dialog-centered">
+<form method="POST"
+      action="{{ url_for('member_profile.update_member') }}"
+      enctype="multipart/form-data"
+      class="modal-content">
+
+<div class="modal-header">
+<h5 class="modal-title fw-bold">Edit Member Profile</h5>
+<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+</div>
+
+<div class="modal-body">
+
+<input type="hidden" name="memberId" value="{{ m.memberId }}">
+
+<!-- PERSONAL INFORMATION -->
+<div class="mb-4 p-3 border rounded">
+<h6 class="fw-bold mb-3">Personal Information</h6>
+<div class="row g-3">
+
+<div class="col-md-6">
+<label class="form-label">Surname</label>
+<input class="form-control" name="surname" value="{{ m.surname }}" required>
+</div>
+
+<div class="col-md-6">
+<label class="form-label">First Name</label>
+<input class="form-control" name="fname" value="{{ m.fname }}" required>
+</div>
+
+<div class="col-md-6">
+<label class="form-label">Gender</label>
+<select class="form-select" name="gender" required>
+<option value="">Select Gender</option>
+<option value="Male" {{ 'selected' if m.gender=='Male' }}>Male</option>
+<option value="Female" {{ 'selected' if m.gender=='Female' }}>Female</option>
+<option value="Other" {{ 'selected' if m.gender=='Other' }}>Other</option>
+</select>
+</div>
+
+<div class="col-md-6">
+<label class="form-label">Blood Group</label>
+<select class="form-select" name="bloodType">
+<option value="">Select Blood Group</option>
+<option value="A+" {{ 'selected' if m.bloodType=='A+' }}>A+</option>
+<option value="A-" {{ 'selected' if m.bloodType=='A-' }}>A-</option>
+<option value="B+" {{ 'selected' if m.bloodType=='B+' }}>B+</option>
+<option value="B-" {{ 'selected' if m.bloodType=='B-' }}>B-</option>
+<option value="AB+" {{ 'selected' if m.bloodType=='AB+' }}>AB+</option>
+<option value="AB-" {{ 'selected' if m.bloodType=='AB-' }}>AB-</option>
+<option value="O+" {{ 'selected' if m.bloodType=='O+' }}>O+</option>
+<option value="O-" {{ 'selected' if m.bloodType=='O-' }}>O-</option>
+</select>
+</div>
+
+<div class="col-md-6">
+<label class="form-label">Marital Status</label>
+<select class="form-select" name="marital_status">
+<option value="">Select Status</option>
+<option value="Single" {{ 'selected' if m.marital_status=='Single' }}>Single</option>
+<option value="In Relationship" {{ 'selected' if m.marital_status=='In Relationship' }}>In Relationship</option>
+<option value="Married" {{ 'selected' if m.marital_status=='Married' }}>Married</option>
+<option value="Divorced" {{ 'selected' if m.marital_status=='Divorced' }}>Divorced</option>
+<option value="Widowed" {{ 'selected' if m.marital_status=='Widowed' }}>Widowed</option>
+</select>
+</div>
+
+<div class="col-md-6">
+<label class="form-label">Date of Birth</label>
+<input type="date" class="form-control" name="birthDate" value="{{ m.birthDate }}">
+</div>
+
+</div>
+</div>
+
+<!-- CONTACT INFORMATION -->
+<div class="mb-4 p-3 border rounded">
+<h6 class="fw-bold mb-3">Contact Information</h6>
+<div class="row g-3">
+
+<div class="col-md-6">
+<label class="form-label">Contact 1</label>
+<input class="form-control" name="contactOne" value="{{ m.contactOne }}">
+</div>
+
+<div class="col-md-6">
+<label class="form-label">Contact 2</label>
+<input class="form-control" name="contactTwo" value="{{ m.contactTwo }}">
+</div>
+
+<div class="col-md-6">
+<label class="form-label">Town</label>
+<input class="form-control" name="townOfResidence" value="{{ m.townOfResidence }}">
+</div>
+
+<div class="col-md-6">
+<label class="form-label">Level</label>
+<select class="form-select" name="level">
+<option value="">Select Level</option>
+<option value="L100" {{ 'selected' if m.level=='L100' }}>L100</option>
+<option value="L200" {{ 'selected' if m.level=='L200' }}>L200</option>
+<option value="L300" {{ 'selected' if m.level=='L300' }}>L300</option>
+<option value="L400" {{ 'selected' if m.level=='L400' }}>L400</option>
+<option value="Completed" {{ 'selected' if m.level=='Completed' }}>Completed</option>
+</select>
+</div>
+
+<div class="col-md-6">
+<label class="form-label">GPS</label>
+<input class="form-control" name="gps" value="{{ m.gps }}">
+</div>
+
+<div class="col-md-6">
+<label class="form-label">Common Name</label>
+<input class="form-control" name="commonName" value="{{ m.commonName }}">
+</div>
+
+</div>
+</div>
+
+<!-- GUARDIAN INFORMATION -->
+<div class="mb-4 p-3 border rounded">
+<h6 class="fw-bold mb-3">Guardian Information</h6>
+<div class="row g-3">
+
+<div class="col-md-6">
+<label class="form-label">Guardian</label>
+<input class="form-control" name="contactPerson" value="{{ m.contactPerson }}">
+</div>
+
+<div class="col-md-6">
+<label class="form-label">Guardian Contact</label>
+<input class="form-control" name="personContact" value="{{ m.personContact }}">
+</div>
+
+<div class="col-md-6">
+<label class="form-label">Relationship</label>
+<select class="form-select" name="relationToPerson">
+<option value="">Select Relationship</option>
+<option value="Father" {{ 'selected' if m.relationToPerson=='Father' }}>Father</option>
+<option value="Mother" {{ 'selected' if m.relationToPerson=='Mother' }}>Mother</option>
+<option value="Spouse" {{ 'selected' if m.relationToPerson=='Spouse' }}>Spouse</option>
+<option value="Guardian" {{ 'selected' if m.relationToPerson=='Guardian' }}>Guardian</option>
+<option value="Uncle" {{ 'selected' if m.relationToPerson=='Uncle' }}>Uncle</option>
+<option value="Aunt" {{ 'selected' if m.relationToPerson=='Aunt' }}>Aunt</option>
+</select>
+</div>
+
+</div>
+</div>
+<!-- Groups -->
+<div class="section-card mb-4 p-3 border rounded">
+    <div class="section-title mb-3">
+        <i class="fas fa-users me-2"></i>Groups
+    </div>
+
+    <div style="display:flex; flex-wrap:wrap; gap:10px;">
+        {% for group in groups %}
+        {% set checked = false %}
+        {% for mg in member_groups %}
+            {% if mg.memberId == m.memberId and mg.group_id == group.id %}
+                {% set checked = true %}
+            {% endif %}
+        {% endfor %}
+
+        <div style="display:flex; align-items:center;">
+            <input type="checkbox"
+                   name="groupName[]"
+                   value="{{ group.id }}"
+                   id="group{{ m.memberId }}_{{ group.id }}"
+                   {% if checked %}checked{% endif %}
+                   style="width:18px; height:18px; margin:0 5px 0 0; cursor:pointer;">
+
+            <label for="group{{ m.memberId }}_{{ group.id }}"
+                   style="margin:0; font-weight:500; cursor:pointer;">
+                {{ group.groupName }}
+            </label>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- IMAGE SECTION (ONLY PART UPDATED) -->
+<div class="text-center">
+
+<img id="preview{{ m.memberId }}"
+     src="{{ url_for('static', filename='media/' ~ (m.image_file if m.image_file else 'default.png')) }}"
+     class="img-fluid rounded shadow-sm mb-3"
+     style="max-height:250px; width:250px; object-fit:cover;">
+
+<input type="file"
+       name="picture"
+       class="form-control"
+       accept=".jpg,.jpeg,.png,.gif,.webp"
+       onchange="previewImage(this, 'preview{{ m.memberId }}')">
+
+</div>
+
+</div>
+
+<div class="modal-footer">
+<button type="submit" class="btn btn-primary px-4">Update</button>
+<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+</div>
+
+</form>
+</div>
+</div>
+
+{% endfor %}
+</div>
+
+<script>
+function previewImage(input, id) {
+  if (input.files && input.files[0]) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      document.getElementById(id).src = e.target.result;
+    }
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+</script>

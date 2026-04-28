@@ -1,0 +1,200 @@
+{% include 'header.html' %}
+
+<h3 class="mb-3">Bank Transactions</h3>
+
+<!-- ADD BUTTON -->
+<button class="btn btn-primary mb-3 float-end"
+        data-bs-toggle="modal"
+        data-bs-target="#addTransactionModal">
+    Add Transaction
+</button>
+
+<!-- ========================= -->
+<!-- TRANSACTION TABLE -->
+<!-- ========================= -->
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Bank</th>
+            <th>Entry Type</th>
+            <th>Amount</th>
+            <th>Balance</th>
+            <th>Made By</th>
+            <th>Recorded By</th>
+            <th>Date</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for txn in transactions %}
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ txn.bank_name }} ({{ txn.account_number }})</td>
+            <td>{{ txn.entryType }}</td>
+            <td>{{ "%.2f"|format(txn.amount) }}</td>
+            <td><strong>{{ "%.2f"|format(txn.balance) }}</strong></td>
+            <td>{{ txn.madeBy }}</td>
+            <td>{{ txn.recordedBy }}</td>
+            <td>{{ txn.transactionDate }}</td>
+            <td>
+                <!-- EDIT -->
+                <button class="btn btn-warning btn-sm"
+                        data-bs-toggle="modal"
+                        data-bs-target="#editModal{{ txn.id }}">
+                    Edit
+                </button>
+
+                <!-- DELETE -->
+                <a href="{{ url_for('bank_transactions.delete_transaction', id=txn.id) }}"
+                   class="btn btn-danger btn-sm"
+                   onclick="return confirm('Delete this transaction?')">
+                   Delete
+                </a>
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<!-- ========================= -->
+<!-- EDIT MODALS (OUTSIDE TABLE) -->
+<!-- ========================= -->
+{% for txn in transactions %}
+<div class="modal fade" id="editModal{{ txn.id }}">
+    <div class="modal-dialog modal-lg">
+        <form method="POST"
+              action="{{ url_for('bank_transactions.update_transaction') }}"
+              class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Transaction</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <input type="hidden" name="id" value="{{ txn.id }}">
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label>Bank</label>
+                        <select class="form-select" name="bank_id" required>
+                            {% for bk in banks %}
+                            <option value="{{ bk.id }}"
+                                {% if bk.id == txn.bank_id %}selected{% endif %}>
+                                {{ bk.bank_name }} ({{ bk.account_number }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Entry Type</label>
+                        <select class="form-select" name="entryType" required>
+                            <option value="Deposit" {% if txn.entryType=='Deposit' %}selected{% endif %}>Deposit</option>
+                            <option value="Withdrawal" {% if txn.entryType=='Withdrawal' %}selected{% endif %}>Withdrawal</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Amount</label>
+                        <input class="form-control" type="number" step="0.01"
+                               name="amount" value="{{ txn.amount }}" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Made By</label>
+                        <input class="form-control" name="madeBy" value="{{ txn.madeBy }}" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Recorded By</label>
+                        <input class="form-control" name="recordedBy" value="{{ txn.recordedBy }}" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Date</label>
+                        <input class="form-control" type="date" name="transactionDate"
+                               value="{{ txn.transactionDate }}" required>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-primary w-100">Update</button>
+            </div>
+
+        </form>
+    </div>
+</div>
+{% endfor %}
+
+<!-- ========================= -->
+<!-- ADD MODAL -->
+<!-- ========================= -->
+<div class="modal fade" id="addTransactionModal">
+    <div class="modal-dialog modal-lg">
+        <form method="POST"
+              action="{{ url_for('bank_transactions.add_transaction') }}"
+              class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Add Transaction</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label>Bank</label>
+                        <select class="form-select" name="bank_id" required>
+                            <option value="">Select Bank</option>
+                            {% for bk in banks %}
+                            <option value="{{ bk.id }}">
+                                {{ bk.bank_name }} ({{ bk.account_number }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Entry Type</label>
+                        <select class="form-select" name="entryType" required>
+                            <option value="Deposit">Deposit</option>
+                            <option value="Withdrawal">Withdrawal</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Amount</label>
+                        <input class="form-control" type="number" step="0.01" name="amount" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Made By</label>
+                        <input class="form-control" name="madeBy" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Recorded By</label>
+                        <input class="form-control" name="recordedBy" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Date</label>
+                        <input class="form-control" type="date" name="transactionDate" required>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-success w-100">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% include 'footer.html' %}

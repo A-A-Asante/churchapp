@@ -1,0 +1,152 @@
+{% include 'header.html' %}
+
+<h3 class="mb-3">Church Attendance</h3>
+
+<!-- ADD BUTTON -->
+<button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#addModal">
+    Add Announcement
+</button>
+
+<!-- ATTENDANCE TABLE -->
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Tittle</th>
+            <th>Message</th>
+            <th>Audience</th>
+            <th>Announcement Date</th>
+            <th>Created At</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for an in announcements %}
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ an.title }}</td>
+            <td>{{ an.message }}</td>
+            <td>{{ an.audience }}</td>
+            <td>{{ an.announcement_date }}</td>
+        
+            <td>{{ an.created_at }}</td>
+            <td>
+                <!-- EDIT -->
+                <button class="btn btn-warning btn-sm"
+                        data-bs-toggle="modal"
+                        data-bs-target="#editModal{{ an.announcement_id }}">
+                    Edit
+                </button>
+
+                <!-- DELETE -->
+                <a href="{{ url_for('announcements.delete_announcements', announcement_id=an.announcement_id) }}"
+                    class="btn btn-danger btn-sm"
+                    onclick="return confirm('Delete this announcement?')">
+                    Delete
+                </a>
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<!-- ========================= -->
+<!-- EDIT MODALS -->
+<!-- ========================= -->
+{% for an in announcements %}
+<div class="modal fade" id="editModal{{ an.announcement_id }}" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <form method="POST"
+              action="{{ url_for('announcements.update_announcements') }}"
+              class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Attendance</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" style="background: red; color: white"></button>
+            </div>
+
+            <div class="modal-body">
+                <input type="hidden" name="announcement_id" value="{{ an.announcement_id }}">
+
+                <div class="row g-3">                  
+
+                    <div class="col-md-6">
+                        <label>Title</label>
+                        <input class="form-control" name="title" value="{{ an.title }}" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Message</label>
+                        <input class="form-control" name="message" value="{{ an.message }}" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Audience </label>
+                        <input class="form-control" name="audience" value="{{ an.audience }}" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Attendance Date</label>
+                        <input class="form-control"type="date" name="an.announcement_date" value="{{ an.announcement_date }}" required>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-primary">Update</button>
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endfor %}
+
+<!-- ========================= -->
+<!-- ADD MODAL -->
+<!-- ========================= -->
+<div class="modal fade" id="addModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <form method="POST"
+              action="{{ url_for('announcements.add_announcements') }}"
+              class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Create Announcement</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" style="background: red; color: white"></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="row g-3">
+                    
+                    <div class="col-md-6">
+                        <label>Title</label>
+                        <input class="form-control" name="title" required>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label>Message</label>
+                        <input class="form-control" name="message" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Audience</label>
+                        <input class="form-control" name="audience" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Announcement Date</label>
+                        <input class="form-control"type="date" name="announcement_date" required>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-primary w-100">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% include 'footer.html' %}

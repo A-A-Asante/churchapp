@@ -1,0 +1,115 @@
+{% include 'header.html' %}
+
+<h3 class="mb-3">Group</h3>
+
+<!-- ADD BUTTON -->
+<button class="btn btn-primary mb-3 float-end" data-bs-toggle="modal" data-bs-target="#addModal">
+    Add Group
+</button>
+
+<!-- BANK TABLE -->
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Group Name</th>
+            
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for grp in groups %}
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ grp.groupName }}</td>
+        
+            <td>
+                <!-- EDIT -->
+                <button class="btn btn-warning btn-sm"
+                        data-bs-toggle="modal"
+                        data-bs-target="#editModal{{ grp.id }}">
+                    Edit
+                </button>
+
+                <!-- DELETE -->
+                <a href="{{ url_for('groups.delete_groups', id=grp.id) }}"
+                    class="btn btn-danger btn-sm"
+                    onclick="return confirm('Delete this Group?')">
+                    Delete
+                </a>
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<!-- ========================= -->
+<!-- EDIT MODALS -->
+<!-- ========================= -->
+{% for grp in groups %}
+<div class="modal fade" id="editModal{{ grp.id }}" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <form method="POST"
+                action="{{ url_for('groups.update_groups') }}"
+                class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Bank</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <input type="hidden" name="id" value="{{ grp.id }}">
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label>Group Name</label>
+                        <input class="form-control" name="groupName" value="{{ grp.groupName }}" required>
+                    </div>
+
+
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-primary">Update</button>
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endfor %}
+
+<!-- ========================= -->
+<!-- ADD MODAL -->
+<!-- ========================= -->
+<div class="modal fade" id="addModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <form method="POST"
+              action="{{ url_for('groups.add_groups') }}"
+              class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Create Group</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label>Group Name</label>
+                        <input class="form-control" name="groupName" required>
+                    </div>
+
+            
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-primary w-100">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% include 'footer.html' %}

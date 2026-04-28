@@ -1,0 +1,154 @@
+{% include 'header.html' %}
+
+<h3 class="mb-3">Bank</h3>
+
+<!-- ADD BUTTON -->
+<button class="btn btn-primary mb-3 float-end" data-bs-toggle="modal" data-bs-target="#addModal">
+    Add Bank
+</button>
+
+<!-- BANK TABLE -->
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Bank Name</th>
+            <th>Branch</th>
+            <th>Account Number</th>
+            <th>Account Name</th>
+            <th>Created At</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for bk in banks %}
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ bk.bank_name }}</td>
+            <td>{{ bk.branch }}</td>
+            <td>{{ bk.account_number }}</td>
+            <td>{{ bk.account_name }}</td>
+        
+            <td>{{ bk.created_at }}</td>
+            <td>
+                <!-- EDIT -->
+                <button class="btn btn-warning btn-sm"
+                        data-bs-toggle="modal"
+                        data-bs-target="#editModal{{ bk.id }}">
+                    Edit
+                </button>
+
+                <!-- DELETE -->
+                <a href="{{ url_for('banks.delete_banks', id=bk.id) }}"
+                    class="btn btn-danger btn-sm"
+                    onclick="return confirm('Delete this Bank?')">
+                    Delete
+                </a>
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<!-- ========================= -->
+<!-- EDIT MODALS -->
+<!-- ========================= -->
+{% for bk in banks %}
+<div class="modal fade" id="editModal{{ bk.id }}" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <form method="POST"
+              action="{{ url_for('banks.update_banks') }}"
+              class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Bank</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <input type="hidden" name="id" value="{{ bk.id }}">
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label>Bank Name</label>
+                        <input class="form-control" name="bank_name" value="{{ bk.bank_name }}" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Branch</label>
+                        <input class="form-control" name="branch" value="{{ bk.branch }}" required>
+                    </div>
+
+                    
+                    <div class="col-md-6">
+                        <label>Account Number</label>
+                        <input class="form-control" name="account_number" value="{{ bk.account_number }}" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Account Name</label>
+                        <input class="form-control" name="account_name" value="{{ bk.account_name }}" required>
+                    </div>
+
+
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-primary">Update</button>
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endfor %}
+
+<!-- ========================= -->
+<!-- ADD MODAL -->
+<!-- ========================= -->
+<div class="modal fade" id="addModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <form method="POST"
+              action="{{ url_for('banks.add_banks') }}"
+              class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Create Bank</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label>Bank Name</label>
+                        <input class="form-control" name="bank_name" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Branch</label>
+                        <input class="form-control" name="branch" required>
+                    </div>
+
+
+                    <div class="col-md-6">
+                        <label>Account Number</label>
+                        <input class="form-control" name="account_number" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Account Name</label>
+                        <input class="form-control" name="account_name" required>
+                    </div>
+
+                
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-primary w-100">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% include 'footer.html' %}

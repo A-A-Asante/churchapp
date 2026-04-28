@@ -1,0 +1,207 @@
+{% include 'header.html' %}
+
+<h3 class="mb-3">Church Activity</h3>
+
+<!-- ADD BUTTON -->
+<button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#addModal">
+    Add Activity
+</button>
+
+<!-- ACTIVITIES TABLE -->
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Activity Name</th>
+            <th>Description</th>
+            <th>Activity Day</th>
+            <th>Start Time</th>
+            <th>End Time</th>
+            <th>Location</th>
+            <th>Organizer</th>
+            <th>Contact Info</th>
+            <th>Activity Type</th>
+            <th>Created At</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for act in activities %}
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ act.activity_name }}</td>
+            <td>{{ act.description }}</td>
+            <td>{{ act.activity_day }}</td>
+            <td>{{ act.start_time }}</td>
+            <td>{{ act.end_time }}</td>
+            <td>{{ act.location }}</td>
+            <td>{{ act.organizer }}</td>
+            <td>{{ act.contact_info }}</td>
+            <td>{{ act.activity_type }}</td>
+            <td>{{ act.created_at }}</td>
+            <td>
+                <!-- EDIT -->
+                <button class="btn btn-warning btn-sm"
+                        data-bs-toggle="modal"
+                        data-bs-target="#editModal{{ act.activity_id }}">
+                    Edit
+                </button>
+
+                <!-- DELETE -->
+                <a href="{{ url_for('activities.delete_activities', activity_id=act.activity_id) }}"
+                   class="btn btn-danger btn-sm"
+                   onclick="return confirm('Delete this activity?')">
+                    Delete
+                </a>
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<!-- ========================= -->
+<!-- EDIT MODALS -->
+<!-- ========================= -->
+{% for act in activities %}
+<div class="modal fade" id="editModal{{ act.activity_id }}" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <form method="POST"
+              action="{{ url_for('activities.update_activities') }}"
+              class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Activity</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"  style="background: red; color: white"></button>
+            </div>
+
+            <div class="modal-body">
+                <input type="hidden" name="activity_id" value="{{ act.activity_id }}">
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label>Activity Name</label>
+                        <input class="form-control" name="activity_name" value="{{ act.activity_name }}" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Activity Day</label>
+                        <input class="form-control" name="activity_day" value="{{ act.activity_day }}" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Start Time</label>
+                        <input class="form-control" name="start_time" value="{{ act.start_time }}" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>End Time</label>
+                        <input class="form-control" name="end_time" value="{{ act.end_time }}" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Location</label>
+                        <input class="form-control" name="location" value="{{ act.location }}" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Organizer</label>
+                        <input class="form-control" name="organizer" value="{{ act.organizer }}" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Contact Info</label>
+                        <input class="form-control" name="contact_info" value="{{ act.contact_info }}">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Activity Type</label>
+                        <input class="form-control" name="activity_type" value="{{ act.activity_type }}" required>
+                    </div>
+
+                    <div class="col-12">
+                        <label>Description</label>
+                        <input class="form-control" name="description" value="{{ act.description }}" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-primary">Update</button>
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endfor %}
+
+<!-- ========================= -->
+<!-- ADD MODAL -->
+<!-- ========================= -->
+<div class="modal fade" id="addModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <form method="POST"
+              action="{{ url_for('activities.add_activities') }}"
+              class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Create Activity</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" style="background: red; color: white"></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label>Activity Name</label>
+                        <input class="form-control" name="activity_name" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Activity Day</label>
+                        <input class="form-control" name="activity_day" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Start Time</label>
+                        <input class="form-control" name="start_time" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>End Time</label>
+                        <input class="form-control" name="end_time" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Location</label>
+                        <input class="form-control" name="location" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Organizer</label>
+                        <input class="form-control" name="organizer" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Contact Info</label>
+                        <input class="form-control" name="contact_info">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Activity Type</label>
+                        <input class="form-control" name="activity_type" required>
+                    </div>
+
+                    <div class="col-12">
+                        <label>Description</label>
+                        <input class="form-control" name="description" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-primary w-100">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% include 'footer.html' %}

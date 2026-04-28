@@ -1,0 +1,203 @@
+{% include 'header.html' %}
+
+<h3 class="mb-3">Church Events</h3>
+
+<!-- ADD BUTTON -->
+<button class="btn btn-primary mb-3 float-end" data-bs-toggle="modal" data-bs-target="#addModal">
+    Add Event
+</button>
+
+<!-- EVENTS TABLE -->
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Event Name</th>
+            <th>Date</th>
+            <th>Start</th>
+            <th>End</th>
+            <th>Location</th>
+            <th>Organizer</th>
+            <th>Contact</th>
+            <th>Type</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for ev in events %}
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ ev.event_name }}</td>
+            <td>{{ ev.event_date }}</td>
+            <td>{{ ev.start_time }}</td>
+            <td>{{ ev.end_time }}</td>
+            <td>{{ ev.location }}</td>
+            <td>{{ ev.organizer }}</td>
+            <td>{{ ev.contact_info }}</td>
+            <td>{{ ev.event_type }}</td>
+            <td>
+                <!-- EDIT -->
+                <button class="btn btn-warning btn-sm"
+                        data-bs-toggle="modal"
+                        data-bs-target="#editModal{{ ev.event_id }}">
+                    Edit
+                </button>
+
+                <!-- DELETE -->
+                <a href="{{ url_for('events.delete_event', event_id=ev.event_id) }}"
+                   class="btn btn-danger btn-sm"
+                   onclick="return confirm('Delete this event?')">
+                    Delete
+                </a>
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<!-- ========================= -->
+<!-- EDIT MODALS -->
+<!-- ========================= -->
+{% for ev in events %}
+<div class="modal fade" id="editModal{{ ev.event_id }}" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <form method="POST"
+              action="{{ url_for('events.update_event') }}"
+              class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Event</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <input type="hidden" name="id" value="{{ ev.event_id }}">
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label>Event Name</label>
+                        <input class="form-control" name="event_name" value="{{ ev.event_name }}" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Event Date</label>
+                        <input type="date" class="form-control" name="event_date" value="{{ ev.event_date }}" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Start Time</label>
+                        <input type="time" class="form-control" name="start_time" value="{{ ev.start_time }}">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>End Time</label>
+                        <input type="time" class="form-control" name="end_time" value="{{ ev.end_time }}">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Location</label>
+                        <input class="form-control" name="location" value="{{ ev.location }}">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Organizer</label>
+                        <input class="form-control" name="organizer" value="{{ ev.organizer }}">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Contact Info</label>
+                        <input class="form-control" name="contact_info" value="{{ ev.contact_info }}">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Event Type</label>
+                        <input class="form-control" name="event_type" value="{{ ev.event_type }}">
+                    </div>
+
+                    <div class="col-md-12">
+                        <label>Description</label>
+                        <textarea class="form-control" name="description">{{ ev.description }}</textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-primary">Update</button>
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endfor %}
+
+<!-- ========================= -->
+<!-- ADD MODAL -->
+<!-- ========================= -->
+<div class="modal fade" id="addModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <form method="POST"
+              action="{{ url_for('events.add_event') }}"
+              class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Create Event</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label>Event Name</label>
+                        <input class="form-control" name="event_name" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Event Date</label>
+                        <input type="date" class="form-control" name="event_date" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Start Time</label>
+                        <input type="time" class="form-control" name="start_time">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>End Time</label>
+                        <input type="time" class="form-control" name="end_time">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Location</label>
+                        <input class="form-control" name="location">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Organizer</label>
+                        <input class="form-control" name="organizer">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Contact Info</label>
+                        <input class="form-control" name="contact_info">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Event Type</label>
+                        <input class="form-control" name="event_type">
+                    </div>
+
+                    <div class="col-md-12">
+                        <label>Description</label>
+                        <textarea class="form-control" name="description"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-primary w-100">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% include 'footer.html' %}

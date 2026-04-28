@@ -1,0 +1,33 @@
+{% include 'portal.html' %}
+
+<div class="container mt-4">
+  <h3 class="mb-4" style="color:#163172;">📢 Announcements</h3>
+
+  {% if member_announcements %}
+    {% for ann in member_announcements %}
+      {% set visible_until = ann.announcement_date + timedelta(days=2) %}
+      <div class="card mb-3 shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center" 
+             style="background-color:#163172; color:white;">
+          <div>
+            <strong>{{ ann.title | e }}</strong>
+          </div>
+          <div class="text-end">
+            <small>Happening on: {{ ann.announcement_date.strftime('%b %d, %Y %H:%M') }}</small><br>
+            <small>Visible until: {{ visible_until.strftime('%b %d, %Y %H:%M') }}</small>
+          </div>
+        </div>
+        <div class="card-body">
+          <p>{{ ann.message | e | replace('\n', '<br>') | safe }}</p>
+          {% if ann.audience %}
+            <span class="badge bg-info">Audience: {{ ann.audience | e }}</span>
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="alert alert-info">No announcements available at the moment.</div>
+  {% endif %}
+</div>
+
+{% include 'footer.html' %}

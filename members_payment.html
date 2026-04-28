@@ -1,0 +1,138 @@
+{% extends 'portal.html' %}
+
+{% block content %}
+<style>
+    /* Reset & base styles */
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background-color: #f4f6f8; margin: 0; padding: 0; }
+
+    /* Container */
+    .form-container {
+        max-width: 550px;
+        margin: 50px auto;
+        padding: 30px;
+        background-color: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+        transition: transform 0.2s;
+    }
+    .form-container:hover { transform: translateY(-2px); }
+
+    h2 {
+        text-align: center;
+        margin-bottom: 25px;
+        color: #333;
+    }
+
+    /* Form groups */
+    .form-group { margin-bottom: 18px; }
+    label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 500;
+        color: #555;
+    }
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    select {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        font-size: 14px;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input:focus, select:focus {
+        border-color: #007BFF;
+        outline: none;
+        box-shadow: 0 0 4px rgba(0,123,255,0.3);
+    }
+
+    /* Submit button */
+    button[type="submit"] {
+        width: 100%;
+        padding: 12px;
+        background-color: #007BFF;
+        color: #fff;
+        font-size: 16px;
+        font-weight: 600;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background-color 0.2s;
+    }
+    button[type="submit"]:hover {
+        background-color: #0056b3;
+    }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+        .form-container { margin: 20px; padding: 20px; }
+    }
+
+    /* Flash messages */
+    .flash { padding: 10px; margin-bottom: 15px; border-radius: 6px; }
+    .flash-danger { background-color: #f8d7da; color: #721c24; }
+    .flash-success { background-color: #d4edda; color: #155724; }
+</style>
+
+<div class="form-container">
+    <h2>Make Member Payment</h2>
+
+    <!-- Display flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <!-- Real-time payment form -->
+    <form method="POST" action="{{ url_for('members_payment.make_payment') }}">
+        
+        <!-- Member selection -->
+        <div class="form-group">
+            <label for="member_id">Member</label>
+            <select id="member_id" name="member_id" required>
+                <option value="">-- Select Member --</option>
+                {% for member in members %}
+                    <option value="{{ member.memberId }}">
+                        {{ member.fname }} {{ member.surname }} ({{ member.memberId }})
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- Payment type selection from payment_items -->
+        <div class="form-group">
+            <label for="payment_type">Payment Type</label>
+            <select id="payment_type" name="payment_type" required>
+                <option value="">-- Select Payment Type --</option>
+                {% for item in payment_items %}
+                    <option value="{{ item.name }}">{{ item.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- Amount -->
+        <div class="form-group">
+            <label for="amount">Amount</label>
+            <input type="number" id="amount" name="amount" step="0.01" required>
+        </div>
+
+        <!-- Channel -->
+        <div class="form-group">
+            <label for="channel">Channel</label>
+            <select id="channel" name="channel">
+                <option value="MOMO">MOMO</option>
+                <option value="Credit Card">Credit Card</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+            </select>
+        </div>
+
+        <button type="submit">Pay Now</button>
+    </form>
+</div>
+{% endblock %}
